@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.svg?url';
+import rubrik from '../assets/rubrik.woff2?url';
+import brod from '../assets/brod.woff2?url';
+import max from '../assets/max.webp';
+import petter from '../assets/petter.webp';
+import olle from '../assets/olle.webp';
+import { getEpisodes } from '../lib/episodes';
+import { FEED, hosts, links, site } from '../lib/site';
+import '../styles.css';
+
+const photos = { max, petter, olle };
+const all = await getEpisodes();
+const episodes = all.slice(0, 20);
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Stockholm' });
+
+const image = new URL('delning.jpg', site.url).href;
+const podcastId = `${site.url}#podd`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${site.url}#webb`, name: site.name, url: site.url, inLanguage: 'sv-SE' },
+    {
+      '@type': 'PodcastSeries',
+      '@id': podcastId,
+      name: site.name,
+      url: site.url,
+      description: site.description,
+      inLanguage: 'sv-SE',
+      genre: 'Golf',
+      image: new URL('icon-512.png', site.url).href,
+      webFeed: FEED,
+      author: hosts.map((h) => ({ '@type': 'Person', name: h.name })),
+      sameAs: links.filter((l) => l.url !== FEED).map((l) => l.url),
+    },
+    ...episodes.map((e) => ({
+      '@type': 'PodcastEpisode',
+      name: e.title,
+      episodeNumber: e.number,
+      datePublished: e.date.toISOString(),
+      description: e.paragraphs.join(' '),
+      duration: `PT${e.seconds}S`,
+      url: e.url,
+      associatedMedia: { '@type': 'MediaObject', contentUrl: e.audio },
+      partOfSeries: { '@id': podcastId },
+    })),
+  ],
+};
+// "<" escapas så att text från flödet aldrig kan stänga script-taggen.
+const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{site.title}</title>
+    <meta name="description" content={site.description} />
+    <link rel="canonical" href={site.url} />
+    <meta name="theme-color" content="#700018" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href={FEED} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="sv_SE" />
+    <meta property="og:url" content={site.url} />
+    <meta property="og:title" content={site.title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Fatta Greppets logotyp och porträtt av Max, Petter och Olle" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preload" href={rubrik} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={brod} as="font" type="font/woff2" crossorigin />
+    <script is:inline type="application/ld+json" set:html={jsonLdHtml} />
+  </head>
+  <body>
+    <header class="wrap hero">
+      <h1><img src={logo} alt="Fatta Greppet" width="2075" height="2940" fetchpriority="high" /></h1>
+      <div class="intro">
+        <p class="tagline">Golfpodden med högt i tak</p>
+        <p class="lead">Max Jansson, Olle Widegren och Petter Lehmann tar golfen på allvar. Men inte alltid sig själva.</p>
+        <nav aria-label="Lyssna och följ">
+          <ul class="links">{links.map((l) => <li><a href={l.url}>{l.name}</a></li>)}</ul>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="band">
+        <div class="wrap">
+          <h2>Tre par händer på klubban</h2>
+          <p class="about">
+            Fatta Greppet är en golfpodd om allt från vardagsgolf, utrustning och svingteknik till världstourerna,
+            golfkultur och jakten på att bli bättre. Alla tre har en bakgrund inom tävlingsgolfen, men olika perspektiv på
+            sporten.
+          </p>
+          <ul class="hosts">
+            {
+              hosts.map((h) => (
+                <li>
+                  <div class="photo">
+                    <Image src={photos[h.id]} alt={`Porträtt av ${h.name}`} quality={70} />
+                  </div>
+                  <div class="bio">
+                    <h3>{h.name}</h3>
+                    <p>{h.bio}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="wrap episodes">
+        <h2>Nya avsnitt varje vecka</h2>
+        <ol reversed>
+          {
+            episodes.map((e) => (
+              <li>
+                <span class="number" aria-hidden="true">{e.number}</span>
+                <article>
+                  <h3><a href={e.url}>{e.title}</a></h3>
+                  <p class="meta">
+                    <time datetime={e.date.toISOString()}>{formatDate(e.date)}</time>, {Math.round(e.seconds / 60)} min
+                  </p>
+                  {e.paragraphs.map((p) => <p>{p}</p>)}
+                  <audio controls preload="none" src={e.audio} aria-label={`Spela ${e.title}`} />
+                </article>
+              </li>
+            ))
+          }
+        </ol>
+        {all.length > episodes.length && <p class="more"><a href={links[0].url}>Alla avsnitt finns på Spotify</a></p>}
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>Följ <a href="https://www.instagram.com/fattagreppet/">@fattagreppet på Instagram</a> för klipp mellan avsnitten.</p>
+    </footer>
+  </body>
+</html>

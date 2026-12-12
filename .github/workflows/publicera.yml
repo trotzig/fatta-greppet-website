@@ -1,0 +1,49 @@
+name: Publicera
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Avsnitten släpps oftast kl. 05 eller 13 svensk tid.
+    - cron: '20 4 * * *'
+    - cron: '20 12 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bygg:
+    # Forkar ska inte bygga och publicera en kopia av sajten.
+    if: github.repository == 'trotzig/fatta-greppet-website'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: withastro/action@v6
+
+  publicera:
+    needs: bygg
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  # GitHub stänger av schemalagda körningar efter 60 dagar utan aktivitet i publika repon.
+  hall-schemat-igang:
+    if: github.event_name == 'schedule' && github.repository == 'trotzig/fatta-greppet-website'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/publicera.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

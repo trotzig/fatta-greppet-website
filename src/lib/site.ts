@@ -1,0 +1,36 @@
+export const FEED = 'https://rss.buzzsprout.com/1774883.rss';
+
+export const site = {
+  name: 'Fatta Greppet',
+  url: 'https://fattagreppet.se/',
+  title: 'Fatta Greppet – golfpodden med Max, Olle och Petter',
+  description:
+    'Fatta Greppet är golfpodden med Max Jansson, Olle Widegren och Petter Lehmann. Nya avsnitt varje vecka. Lyssna på Spotify, Apple Podcasts och YouTube.',
+};
+
+export const links = [
+  { name: 'Spotify', url: 'https://open.spotify.com/show/1ZyJxmqCK7ytWDP9NqwCVL' },
+  { name: 'Apple Podcasts', url: 'https://podcasts.apple.com/se/podcast/fatta-greppet/id1569369838' },
+  { name: 'YouTube', url: 'https://www.youtube.com/playlist?list=PLeY3lktzu-Zo' },
+  { name: 'Amazon Music', url: 'https://music.amazon.com/podcasts/560c70d1-0588-4b04-91f7-3af0f318d637' },
+  { name: 'Instagram', url: 'https://www.instagram.com/fattagreppet/' },
+  { name: 'RSS', url: FEED },
+];
+
+export const hosts = [
+  {
+    id: 'max',
+    name: 'Max Jansson',
+    bio: 'Räknar kalorier och skapar content ute i Farsta.',
+  },
+  {
+    id: 'petter',
+    name: 'Petter Lehmann',
+    bio: 'Står för segmentet Shots Fired. Rory McIlroy ligger risigt till.',
+  },
+  {
+    id: 'olle',
+    name: 'Olle Widegren',
+    bio: 'Vann World Hickory Open 2019. Har hittat svingkänslan. I tennisen.',
+  },
+] as const;
