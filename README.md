@@ -2,7 +2,7 @@
 
 Webbplatsen för [Fatta Greppet](https://fattagreppet.se), golfpodden med Max Jansson, Olle Widegren och Petter Lehmann.
 
-Sajten är en enda statisk sida byggd med [Astro](https://astro.build). Avsnitten hämtas från poddens [RSS-flöde](https://rss.buzzsprout.com/1774883.rss) när sajten byggs.
+Sajten är en enda statisk sida byggd med [Astro](https://astro.build). Avsnitten hämtas från poddens [RSS-flöde](https://rss.buzzsprout.com/1774883.rss) när sajten byggs. När någon öppnar sidan läser webbläsaren också flödet, och lägger överst till avsnitt som har släppts efter bygget (`src/lib/live.ts`).
 
 ## Kom igång
 

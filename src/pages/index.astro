@@ -9,6 +9,7 @@ import olle from '../assets/olle.webp';
 import soffan from '../assets/soffan.jpg';
 import { getEpisodes } from '../lib/episodes';
 import { demo, FEED, hosts, links, site } from '../lib/site';
+import { formatDate } from '../lib/text';
 import '../styles.css';
 
 const photos = { max, petter, olle };
@@ -16,9 +17,6 @@ const all = await getEpisodes();
 const episodes = all.slice(0, 20);
 // De senaste syns direkt, resten fälls ut. Alla finns i sidans HTML så att sökmotorer hittar dem.
 const groups = [episodes.slice(0, 4), episodes.slice(4)];
-
-const formatDate = (d: Date) =>
-  d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Stockholm' });
 
 const image = new URL('delning.jpg', site.url).href;
 const podcastId = `${site.url}#podd`;
@@ -132,7 +130,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
                     {i > 0 && <summary>Äldre avsnitt</summary>}
                     <ol>
                       {group.map((e) => (
-                        <li>
+                        <li data-number={e.number}>
                           <h3><a href={e.url}>{e.title}</a></h3>
                           <p class="meta">
                             Avsnitt {e.number}, <time datetime={e.date.toISOString()}>{formatDate(e.date)}</time>, {Math.round(e.seconds / 60)} min
@@ -177,5 +175,11 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
       <img src={logo} alt="" width="2075" height="2940" loading="lazy" />
       <p>Följ <a href="https://www.instagram.com/fattagreppet/">@fattagreppet på Instagram</a> för klipp mellan avsnitten.</p>
     </footer>
+
+    <script>
+      import { addNewEpisodes } from '../lib/live';
+      // Den byggda listan räcker om flödet inte går att läsa.
+      addNewEpisodes().catch(() => {});
+    </script>
   </body>
 </html>
