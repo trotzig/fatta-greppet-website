@@ -1,8 +1,11 @@
 export const FEED = 'https://rss.buzzsprout.com/1774883.rss';
 
+/** Sätt till false när sajten ska ligga på fattagreppet.se och synas i sökmotorer. */
+export const demo = true;
+
 export const site = {
   name: 'Fatta Greppet',
-  url: 'https://fattagreppet.se/',
+  url: demo ? 'https://demo.fattagreppet.se/' : 'https://fattagreppet.se/',
   title: 'Fatta Greppet – golfpodden med Max, Olle och Petter',
   description:
     'Fatta Greppet är golfpodden med Max Jansson, Olle Widegren och Petter Lehmann. Nya avsnitt varje vecka. Lyssna på Spotify, Apple Podcasts och YouTube.',

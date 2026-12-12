@@ -33,6 +33,10 @@ npm run dev
 
 Vill du få ut ett nytt avsnitt direkt kan du köra arbetsflödet **Publicera** för hand under fliken Actions.
 
+### Demo och skarp domän
+
+`demo` i `src/lib/site.ts` styr vilken adress sajten byggs för. Med `true` byggs den för `demo.fattagreppet.se` och döljs för sökmotorer. Sätt den till `false` och byt domän under Settings → Pages när sajten ska ligga på `fattagreppet.se`.
+
 ## Rättigheter
 
 Repot är publikt för att sajten ska kunna ligga på GitHub Pages. Det har ingen öppen licens.

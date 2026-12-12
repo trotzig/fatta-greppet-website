@@ -7,7 +7,7 @@ import max from '../assets/max.webp';
 import petter from '../assets/petter.webp';
 import olle from '../assets/olle.webp';
 import { getEpisodes } from '../lib/episodes';
-import { FEED, hosts, links, site } from '../lib/site';
+import { demo, FEED, hosts, links, site } from '../lib/site';
 import '../styles.css';
 
 const photos = { max, petter, olle };
@@ -60,6 +60,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{site.title}</title>
     <meta name="description" content={site.description} />
+    {demo && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={site.url} />
     <meta name="theme-color" content="#700018" />
 
