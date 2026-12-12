@@ -18,7 +18,7 @@ npm run dev
 | `npm run dev` | Startar en lokal server på `localhost:4321` |
 | `npm run build` | Bygger sajten till `dist/` |
 | `npm run preview` | Visar den byggda sajten lokalt |
-| `npm run images` | Skapar om ikoner och delningsbild från logotypen, faviconen och porträtten |
+| `npm run images` | Skapar om ikoner och delningsbild från faviconen och soffbilden |
 
 ## Ändra innehåll
 

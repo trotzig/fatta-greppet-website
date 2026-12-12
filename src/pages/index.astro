@@ -6,6 +6,7 @@ import brod from '../assets/brod.woff2?url';
 import max from '../assets/max.webp';
 import petter from '../assets/petter.webp';
 import olle from '../assets/olle.webp';
+import soffan from '../assets/soffan.jpg';
 import { getEpisodes } from '../lib/episodes';
 import { demo, FEED, hosts, links, site } from '../lib/site';
 import '../styles.css';
@@ -13,6 +14,8 @@ import '../styles.css';
 const photos = { max, petter, olle };
 const all = await getEpisodes();
 const episodes = all.slice(0, 20);
+// De senaste syns direkt, resten fälls ut. Alla finns i sidans HTML så att sökmotorer hittar dem.
+const groups = [episodes.slice(0, 4), episodes.slice(4)];
 
 const formatDate = (d: Date) =>
   d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Stockholm' });
@@ -62,7 +65,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     <meta name="description" content={site.description} />
     {demo && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={site.url} />
-    <meta name="theme-color" content="#700018" />
+    <meta name="theme-color" content="#1c0f0b" />
 
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -80,7 +83,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Fatta Greppets logotyp och porträtt av Max, Petter och Olle" />
+    <meta property="og:image:alt" content="Max, Petter och Olle i skinnsoffan framför Fatta Greppets logotyp" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preload" href={rubrik} as="font" type="font/woff2" crossorigin />
@@ -88,11 +91,18 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     <script is:inline type="application/ld+json" set:html={jsonLdHtml} />
   </head>
   <body>
-    <header class="wrap hero">
-      <h1><img src={logo} alt="Fatta Greppet" width="2075" height="2940" fetchpriority="high" /></h1>
-      <div class="intro">
-        <p class="tagline">Golfpodden med högt i tak</p>
-        <p class="lead">Max Jansson, Olle Widegren och Petter Lehmann tar golfen på allvar. Men inte alltid sig själva.</p>
+    <header class="hero">
+      <h1>
+        <Image
+          src={soffan}
+          alt="Fatta Greppet. Max Jansson, Petter Lehmann och Olle Widegren i skinnsoffan."
+          quality={88}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </h1>
+      <div class="wrap">
+        <p class="tagline">Sätt dig i soffan. Vi ska prata golf.</p>
         <nav aria-label="Lyssna och följ">
           <ul class="links">{links.map((l) => <li><a href={l.url}>{l.name}</a></li>)}</ul>
         </nav>
@@ -100,14 +110,50 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     </header>
 
     <main>
-      <section class="band">
-        <div class="wrap">
-          <h2>Tre par händer på klubban</h2>
-          <p class="about">
-            Fatta Greppet är en golfpodd om allt från vardagsgolf, utrustning och svingteknik till världstourerna,
-            golfkultur och jakten på att bli bättre. Alla tre har en bakgrund inom tävlingsgolfen, men olika perspektiv på
-            sporten.
+      <section class="wrap pod">
+        <div class="about">
+          <h2>En golfpodd med högt i tak</h2>
+          <p>
+            Fatta Greppet handlar om allt från vardagsgolf, utrustning och svingteknik till världstourerna, golfkultur och
+            jakten på att bli bättre.
           </p>
+          <p>
+            Max Jansson, Olle Widegren och Petter Lehmann tar golfen på allvar. Men inte alltid sig själva.
+          </p>
+        </div>
+        <div class="episodes">
+          <h2>Nya avsnitt varje vecka</h2>
+          {
+            groups.map((group, i) => {
+              const Wrapper = i ? 'details' : 'div';
+              return (
+                group.length > 0 && (
+                  <Wrapper>
+                    {i > 0 && <summary>Äldre avsnitt</summary>}
+                    <ol>
+                      {group.map((e) => (
+                        <li>
+                          <h3><a href={e.url}>{e.title}</a></h3>
+                          <p class="meta">
+                            Avsnitt {e.number}, <time datetime={e.date.toISOString()}>{formatDate(e.date)}</time>, {Math.round(e.seconds / 60)} min
+                          </p>
+                          {e.paragraphs.map((p) => <p>{p}</p>)}
+                          <audio controls preload="none" src={e.audio} aria-label={`Spela ${e.title}`} />
+                        </li>
+                      ))}
+                    </ol>
+                  </Wrapper>
+                )
+              );
+            })
+          }
+          {all.length > episodes.length && <p class="more"><a href={links[0].url}>Alla avsnitt finns på Spotify</a></p>}
+        </div>
+      </section>
+
+      <section class="tartan">
+        <div class="wrap">
+          <h2>De som sitter i soffan</h2>
           <ul class="hosts">
             {
               hosts.map((h) => (
@@ -125,31 +171,10 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
           </ul>
         </div>
       </section>
-
-      <section class="wrap episodes">
-        <h2>Nya avsnitt varje vecka</h2>
-        <ol reversed>
-          {
-            episodes.map((e) => (
-              <li>
-                <span class="number" aria-hidden="true">{e.number}</span>
-                <article>
-                  <h3><a href={e.url}>{e.title}</a></h3>
-                  <p class="meta">
-                    <time datetime={e.date.toISOString()}>{formatDate(e.date)}</time>, {Math.round(e.seconds / 60)} min
-                  </p>
-                  {e.paragraphs.map((p) => <p>{p}</p>)}
-                  <audio controls preload="none" src={e.audio} aria-label={`Spela ${e.title}`} />
-                </article>
-              </li>
-            ))
-          }
-        </ol>
-        {all.length > episodes.length && <p class="more"><a href={links[0].url}>Alla avsnitt finns på Spotify</a></p>}
-      </section>
     </main>
 
     <footer class="wrap">
+      <img src={logo} alt="" width="2075" height="2940" loading="lazy" />
       <p>Följ <a href="https://www.instagram.com/fattagreppet/">@fattagreppet på Instagram</a> för klipp mellan avsnitten.</p>
     </footer>
   </body>

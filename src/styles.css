@@ -13,9 +13,8 @@
 
 :root {
   --vin: #700018;
-  --djup: #4a0010;
   --kram: #f5ebd0;
-  --bg: var(--vin);
+  --bg: #1c0f0b;
   --fg: var(--kram);
 }
 
@@ -56,35 +55,38 @@ a {
 }
 h2,
 h3,
-.tagline,
-.number {
+.tagline {
   font-family: Rubrik, Impact, sans-serif;
   font-weight: 900;
   line-height: 1;
   text-wrap: balance;
 }
 h2 {
-  font-size: clamp(40px, 6vw, 84px);
+  line-height: 1.06;
+  font-size: clamp(38px, 5vw, 68px);
 }
 
-/* Topp */
-.hero {
-  padding: 24px 0 44px;
-}
+/* Topp. Soffbilden tonar ut i bakgrunden. */
 .hero h1 {
-  width: min(48vw, 34vh, 260px);
-  margin-inline: auto;
+  position: relative;
+}
+.hero h1 img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.hero h1::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1px;
+  background: linear-gradient(#1c0f0b00 68%, var(--bg));
+}
+.hero .wrap {
+  position: relative;
 }
 .tagline {
   font-size: clamp(38px, 11vw, 58px);
-  margin-top: 22px;
-  line-height: 1.06;
-}
-.lead {
-  font-size: 19px;
-  line-height: 1.4;
-  margin: 12px 0 20px;
-  max-width: 34ch;
+  line-height: 1.04;
+  margin: 8px 0 20px;
 }
 .links {
   display: grid;
@@ -109,18 +111,10 @@ h2 {
     padding-inline: 4px;
   }
 }
-.links li:first-child {
-  grid-column: 1 / -1;
-}
 /* Sex länkar: Spotify överst, fyra i par och RSS på egen rad. */
+.links li:first-child,
 .links li:last-child {
   grid-column: 1 / -1;
-}
-.links li:last-child a {
-  border-color: transparent;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  min-height: 44px;
 }
 .links li:first-child a {
   min-height: 56px;
@@ -129,72 +123,40 @@ h2 {
   color: var(--bg);
   border-color: var(--fg);
 }
-
-/* Programledarna */
-.band {
-  --bg: var(--kram);
-  --fg: var(--vin);
-  background: var(--bg);
-  color: var(--fg);
-  padding: 52px 0;
-}
-.about {
-  margin: 16px 0 30px;
-  max-width: 62ch;
-}
-.hosts {
-  display: grid;
-  gap: 14px;
-}
-.hosts li {
-  display: grid;
-  grid-template-columns: 42% 1fr;
-  gap: 18px;
-  align-items: center;
-}
-.photo {
-  background: var(--vin);
-  overflow: hidden;
-}
-.photo img {
-  padding-top: 8%;
-}
-.hosts li:nth-child(2) .photo {
-  background: var(--djup);
-}
-.hosts li:nth-child(2) .photo {
-  order: 1;
-}
-.hosts li:nth-child(2) {
-  grid-template-columns: 1fr 42%;
-}
-.bio h3 {
-  font-size: clamp(30px, 8.6vw, 54px);
-  margin-bottom: 8px;
+.links li:last-child a {
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
 }
 
-/* Avsnitt */
-.episodes {
-  padding: 52px 0 24px;
+/* Om podden och avsnitten */
+.pod {
+  display: grid;
+  gap: 52px;
+  padding: 44px 0 56px;
 }
-.episodes ol {
-  margin-top: 26px;
+.about p {
+  font-size: 19px;
+  margin-top: 16px;
+  max-width: 36ch;
+}
+.episodes h2 {
+  font-size: clamp(32px, 3.4vw, 44px);
+  margin-bottom: 10px;
 }
 .episodes li {
   padding: 24px 0 28px;
-  border-top: 2px solid #f5ebd055;
-}
-.number {
-  display: none;
+  border-bottom: 1px solid #f5ebd040;
 }
 .episodes h3 {
-  font-size: clamp(29px, 4vw, 48px);
+  font-size: clamp(28px, 3vw, 38px);
   overflow-wrap: break-word;
 }
 .episodes h3 a {
   text-decoration: none;
 }
-.episodes article p {
+.episodes li p {
   max-width: 62ch;
   margin-top: 8px;
 }
@@ -203,6 +165,14 @@ h2 {
   opacity: 0.85;
   font-size: 16px;
 }
+.episodes summary {
+  padding: 18px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.more {
+  margin-top: 20px;
+}
 audio {
   display: block;
   width: 100%;
@@ -210,8 +180,50 @@ audio {
   height: 44px;
   margin-top: 18px;
 }
+
+/* Programledarna, mot samma rutiga tapet som i studion */
+.tartan {
+  padding: 52px 0;
+  background:
+    repeating-linear-gradient(90deg, #0000 0 44px, #f5ebd014 44px 47px, #0000 47px 60px, #c4552d40 60px 72px),
+    repeating-linear-gradient(#0000 0 44px, #f5ebd014 44px 47px, #0000 47px 60px, #1c0f0b66 60px 72px), #4b2416;
+}
+.hosts {
+  display: grid;
+  gap: 14px;
+  margin-top: 26px;
+}
+.hosts li {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  align-items: center;
+  background: var(--bg);
+}
+.photo {
+  background: var(--vin);
+  border: 6px solid #e9ddc0;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+}
+.photo img {
+  padding-top: 8%;
+}
+.bio {
+  padding: 16px;
+}
+.bio h3 {
+  font-size: clamp(27px, 7.6vw, 42px);
+  margin-bottom: 8px;
+}
+
 footer {
-  padding: 24px 0 56px;
+  padding: 44px 0 56px;
+  text-align: center;
+}
+footer img {
+  width: 110px;
+  margin: 0 auto 22px;
 }
 
 @media (hover: hover) {
@@ -232,24 +244,18 @@ footer {
 
 /* Surfplatta */
 @media (min-width: 620px) {
-  .hero {
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 36px;
-    align-items: center;
-    padding-block: 34px 0;
+  .hero h1 img {
+    aspect-ratio: 1280 / 586;
   }
-  .hero h1 {
-    order: 1;
-    width: min(100%, 60vh);
-    align-self: end;
+  .hero h1::after {
+    background: linear-gradient(#1c0f0b00 45%, #1c0f0bd0 82%, var(--bg));
+  }
+  .hero .wrap {
+    margin-top: -70px;
   }
   .tagline {
-    margin: 0;
-    font-size: clamp(44px, 6vw, 84px);
-  }
-  .intro {
-    padding-bottom: 34px;
+    font-size: clamp(48px, 5.6vw, 80px);
+    margin: 0 0 24px;
   }
   .links {
     display: flex;
@@ -269,26 +275,19 @@ footer {
   }
   .hosts {
     grid-template-columns: repeat(3, 1fr);
-    gap: 0;
+    gap: 22px;
   }
-  .hosts li,
-  .hosts li:nth-child(2) {
+  .hosts li {
     display: block;
+  }
+  .photo {
+    border-width: 10px;
   }
   .bio {
-    padding: 20px 20px 0 0;
+    padding: 20px 20px 30px;
   }
   .bio h3 {
-    font-size: clamp(28px, 4vw, 54px);
-  }
-  .episodes li {
-    display: grid;
-    grid-template-columns: 90px 1fr;
-  }
-  .number {
-    display: block;
-    font-size: 64px;
-    line-height: 0.8;
+    font-size: clamp(26px, 3.4vw, 42px);
   }
 }
 
@@ -297,29 +296,35 @@ footer {
   body {
     font-size: 18px;
   }
-  .hero {
-    min-height: min(860px, 100vh);
-  }
+  /* Bilden är 1280 px bred. Den får inte växa obegränsat, utan tonar ut åt sidorna. */
   .hero h1 {
-    width: min(100%, 560px, 66vh);
-    justify-self: center;
+    width: min(100%, 1600px, 150vh);
+    margin-inline: auto;
   }
-  .lead {
-    font-size: clamp(22px, 2.2vw, 28px);
-    line-height: 1.35;
-    margin: 28px 0 32px;
-    max-width: 26ch;
+  .hero h1 img {
+    mask-image: linear-gradient(90deg, #0000, #000 12%, #000 88%, #0000);
   }
-  .band,
-  .episodes {
-    padding-block: 90px;
+  .hero .wrap {
+    margin-top: clamp(-190px, -12vw, -110px);
+  }
+  .pod {
+    grid-template-columns: 5fr 7fr;
+    gap: 80px;
+    padding: 90px 0;
   }
   .about {
-    font-size: 20px;
-    margin: 20px 0 44px;
+    position: sticky;
+    top: 40px;
+    align-self: start;
   }
-  .episodes {
-    padding-bottom: 40px;
+  .about p {
+    font-size: 21px;
+  }
+  .tartan {
+    padding: 90px 0;
+  }
+  .hosts {
+    margin-top: 40px;
   }
 }
 
