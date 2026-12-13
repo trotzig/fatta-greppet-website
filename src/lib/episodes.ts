@@ -1,8 +1,10 @@
 import { XMLParser } from 'fast-xml-parser';
 import { FEED } from './site';
-import { decode, toParagraphs, toSeconds, toUrl } from './text';
+import { decode, toId, toParagraphs, toSeconds, toUrl } from './text';
 
 export interface Episode {
+  /** Buzzsprouts namn på avsnittet. Används i adressen /avsnitt/<id>/. */
+  id: string;
   number: number;
   title: string;
   paragraphs: string[];
@@ -12,7 +14,12 @@ export interface Episode {
   url: string;
 }
 
-export async function getEpisodes(): Promise<Episode[]> {
+let cache: Promise<Episode[]> | undefined;
+
+/** Flödet hämtas en gång per bygge, hur många sidor som än frågar efter avsnitten. */
+export const getEpisodes = () => (cache ??= load());
+
+async function load(): Promise<Episode[]> {
   const res = await fetch(FEED);
   if (!res.ok) throw new Error(`RSS-flödet svarade ${res.status}`);
 
@@ -31,6 +38,7 @@ export async function getEpisodes(): Promise<Episode[]> {
     .map((i) => {
       const audio: string = i.enclosure['@_url'];
       return {
+        id: toId(audio),
         title: decode(i.title),
         paragraphs: toParagraphs(i.description ?? ''),
         date: new Date(i.pubDate),

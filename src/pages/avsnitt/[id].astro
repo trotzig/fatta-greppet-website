@@ -1,0 +1,71 @@
+---
+import Sida from '../../layouts/Sida.astro';
+import { getEpisodes, type Episode } from '../../lib/episodes';
+import { breadcrumbLd, episodeLd } from '../../lib/schema';
+import { FEED, links } from '../../lib/site';
+import { formatDate } from '../../lib/text';
+
+// En sida per avsnitt. All text kommer från flödet när sajten byggs.
+export async function getStaticPaths() {
+  const episodes = await getEpisodes();
+  return episodes.map((e, i) => ({
+    params: { id: e.id },
+    // Listan är sorterad med det senaste först.
+    props: { episode: e, newer: episodes[i - 1], older: episodes[i + 1] },
+  }));
+}
+
+interface Props {
+  episode: Episode;
+  newer?: Episode;
+  older?: Episode;
+}
+
+const { episode: e, newer, older } = Astro.props;
+const path = `avsnitt/${e.id}/`;
+const description = e.paragraphs.join(' ').slice(0, 300) || `Avsnitt ${e.number} av golfpodden Fatta Greppet.`;
+const apps = links.filter((l) => l.url !== FEED && l.name !== 'Instagram');
+const jsonLd = [
+  episodeLd(e),
+  breadcrumbLd([
+    { name: 'Fatta Greppet', path: '' },
+    { name: 'Avsnitt', path: 'avsnitt/' },
+    { name: e.title, path },
+  ]),
+];
+---
+
+<Sida title={`${e.title} (avsnitt ${e.number})`} description={description} path={path} jsonLd={jsonLd}>
+  <main class="wrap page episode">
+    <p class="crumb"><a href="/avsnitt/">Alla avsnitt</a></p>
+    <h1>{e.title}</h1>
+    <p class="meta">
+      Avsnitt {e.number}, <time datetime={e.date.toISOString()}>{formatDate(e.date)}</time>, {Math.round(e.seconds / 60)} min
+    </p>
+    <audio controls preload="none" src={e.audio} data-title={e.title} aria-label={`Spela ${e.title}`}></audio>
+    {e.paragraphs.map((p) => <p>{p}</p>)}
+
+    <h2>Lyssna där du brukar</h2>
+    <p>Fatta Greppet finns i alla poddappar. Följ podden så kommer nästa avsnitt av sig självt.</p>
+    <ul class="links">{apps.map((l) => <li><a href={l.url}>{l.name}</a></li>)}</ul>
+
+    {
+      (newer || older) && (
+        <nav class="siblings" aria-label="Fler avsnitt">
+          {older && (
+            <a href={`/avsnitt/${older.id}/`}>
+              <span>Föregående avsnitt</span>
+              {older.title}
+            </a>
+          )}
+          {newer && (
+            <a href={`/avsnitt/${newer.id}/`}>
+              <span>Nästa avsnitt</span>
+              {newer.title}
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </main>
+</Sida>

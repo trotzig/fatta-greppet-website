@@ -23,5 +23,8 @@ export const toSeconds = (d: unknown) => String(d ?? 0).split(':').reduce((sum, 
 /** Avsnittets sida hos Buzzsprout har samma adress som ljudfilen, utan ändelsen. */
 export const toUrl = (audio: string) => audio.replace(/\.mp3.*$/, '');
 
+/** Avsnittets adress på sajten, till exempel "20247649-val-misar-och-player-of-the-year". */
+export const toId = (audio: string) => toUrl(audio).replace(/^.*\//, '');
+
 export const formatDate = (d: Date) =>
   d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Stockholm' });

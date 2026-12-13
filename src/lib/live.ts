@@ -1,5 +1,5 @@
 import { FEED } from './site';
-import { decode, formatDate, toParagraphs, toSeconds, toUrl } from './text';
+import { decode, formatDate, toId, toParagraphs, toSeconds, toUrl } from './text';
 
 /** Lägger till avsnitt som har släppts efter att sajten byggdes. */
 export async function addNewEpisodes() {
@@ -28,7 +28,7 @@ export async function addNewEpisodes() {
     })
     .filter((e) => e.type === 'full' && e.audio.startsWith('https://') && e.date.getTime() > latestDate)
     // Ett avsnitt som redan visas kan ha fått ett nytt datum.
-    .filter((e) => !document.querySelector(`.episodes a[href="${CSS.escape(toUrl(e.audio))}"]`))
+    .filter((e) => !document.querySelector(`.episodes li[data-id="${CSS.escape(toId(e.audio))}"]`))
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 
   fresh.forEach((e, i) => {
@@ -36,7 +36,9 @@ export async function addNewEpisodes() {
     const li = latest.cloneNode(true) as HTMLLIElement;
     const number = latestNumber + i + 1;
     li.dataset.number = String(number);
+    li.dataset.id = toId(e.audio);
 
+    // Avsnittets egen sida finns först efter nästa bygge. Till dess går länken till Buzzsprout.
     const link = li.querySelector('h3 a') as HTMLAnchorElement;
     link.href = toUrl(e.audio);
     link.textContent = e.title;
@@ -48,6 +50,8 @@ export async function addNewEpisodes() {
 
     const audio = li.querySelector('audio')!;
     audio.src = e.audio;
+    audio.dataset.title = e.title;
+    delete audio.dataset.counted;
     audio.setAttribute('aria-label', `Spela ${e.title}`);
 
     li.querySelectorAll('p:not(.meta)').forEach((p) => p.remove());

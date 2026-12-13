@@ -38,5 +38,15 @@ export const hosts = [
     id: 'olle',
     name: 'Olle Widegren',
     bio: 'Vann World Hickory Open 2019. Har hittat svingkänslan. I tennisen.',
+    award: 'World Hickory Open 2019',
   },
 ] as const;
+
+/** Namnen i den ordning de nämns i text. Porträtten följer ordningen i listan ovan. */
+export const hostNames = (['max', 'olle', 'petter'] as const).map((id) => hosts.find((h) => h.id === id)!.name).join(', ');
+
+/** Sajtens egna sidor, som de visas i sidfoten. */
+export const pages = [
+  { name: 'Alla avsnitt', path: '/avsnitt/' },
+  { name: 'Svenska golfpoddar', path: '/svenska-golfpoddar/' },
+];

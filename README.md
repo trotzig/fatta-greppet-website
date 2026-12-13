@@ -2,7 +2,7 @@
 
 Webbplatsen för [Fatta Greppet](https://fattagreppet.se), golfpodden med Max Jansson, Olle Widegren och Petter Lehmann.
 
-Sajten är en enda statisk sida byggd med [Astro](https://astro.build). Avsnitten hämtas från poddens [RSS-flöde](https://rss.buzzsprout.com/1774883.rss) när sajten byggs. När någon öppnar sidan läser webbläsaren också flödet, och lägger överst till avsnitt som har släppts efter bygget (`src/lib/live.ts`).
+Sajten är statisk och byggd med [Astro](https://astro.build). Den har en startsida, en sida per avsnitt under `/avsnitt/`, en lista med alla avsnitt och en guide till svenska golfpoddar. Avsnitten hämtas från poddens [RSS-flöde](https://rss.buzzsprout.com/1774883.rss) när sajten byggs. När någon öppnar startsidan läser webbläsaren också flödet, och lägger överst till avsnitt som har släppts efter bygget (`src/lib/live.ts`). Ett sådant avsnitt får sin egen sida vid nästa bygge.
 
 ## Kom igång
 
@@ -23,7 +23,9 @@ npm run dev
 ## Ändra innehåll
 
 - **Länkar, presentationer och metabeskrivning:** `src/lib/site.ts`
-- **Övriga texter på sidan:** `src/pages/index.astro`
+- **Övriga texter på startsidan:** `src/pages/index.astro`
+- **Guiden till svenska golfpoddar:** `src/lib/poddar.ts`. Skriv beskrivningarna med egna ord, gå igenom listan en gång om året och ändra datumet överst i filen.
+- **Sidhuvud, sidfot och statistik för alla sidor:** `src/layouts/Sida.astro`
 - **Utseende:** `src/styles.css`
 - **Avsnitt:** ändras i Buzzsprout, aldrig här
 
@@ -48,6 +50,8 @@ Så här är domänen uppsatt:
 ## Statistik
 
 Besök och klick på utgående länkar räknas med [Plausible](https://plausible.io), som inte använder kakor. Skriptets adress står i `src/lib/site.ts`. Det laddas bara i den byggda, skarpa sajten och räknar inte besök på `localhost`.
+
+När någon börjar spela ett avsnitt på sajten skickas händelsen `Spela` med avsnittets titel. För att den ska synas i Plausible behöver ett mål med namnet `Spela` finnas under sajtens inställningar där.
 
 ## Rättigheter
 

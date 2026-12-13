@@ -1,198 +1,121 @@
 ---
 import { Image } from 'astro:assets';
-import logo from '../assets/logo.svg?url';
-import rubrik from '../assets/rubrik.woff2?url';
-import brod from '../assets/brod.woff2?url';
 import max from '../assets/max.webp';
 import petter from '../assets/petter.webp';
 import olle from '../assets/olle.webp';
 import soffan from '../assets/soffan.jpg';
+import Sida from '../layouts/Sida.astro';
 import { getEpisodes } from '../lib/episodes';
-import { demo, FEED, hosts, links, plausible, site } from '../lib/site';
+import { episodeLd, hostsLd, publisherLd, seriesLd, websiteLd } from '../lib/schema';
+import { hostNames, hosts, links } from '../lib/site';
 import { formatDate } from '../lib/text';
-import '../styles.css';
 
 const photos = { max, petter, olle };
 const all = await getEpisodes();
 const episodes = all.slice(0, 20);
-// De senaste syns direkt, resten fälls ut. Alla finns i sidans HTML så att sökmotorer hittar dem.
+// De senaste syns direkt, resten fälls ut. Alla avsnitt har också en egen sida under /avsnitt/.
 const groups = [episodes.slice(0, 4), episodes.slice(4)];
+// Avsnittens vanliga längd, avrundad till närmaste fem minuter.
+const minutes = Math.round(all.reduce((sum, e) => sum + e.seconds, 0) / all.length / 300) * 5;
 
-const image = new URL('delning.jpg', site.url).href;
-const podcastId = `${site.url}#podd`;
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    { '@type': 'WebSite', '@id': `${site.url}#webb`, name: site.name, url: site.url, inLanguage: 'sv-SE' },
-    {
-      '@type': 'PodcastSeries',
-      '@id': podcastId,
-      name: site.name,
-      url: site.url,
-      description: site.description,
-      inLanguage: 'sv-SE',
-      genre: 'Golf',
-      image: new URL('icon-512.png', site.url).href,
-      webFeed: FEED,
-      author: hosts.map((h) => ({ '@type': 'Person', name: h.name })),
-      sameAs: links.filter((l) => l.url !== FEED).map((l) => l.url),
-    },
-    ...episodes.map((e) => ({
-      '@type': 'PodcastEpisode',
-      name: e.title,
-      episodeNumber: e.number,
-      datePublished: e.date.toISOString(),
-      description: e.paragraphs.join(' '),
-      duration: `PT${e.seconds}S`,
-      url: e.url,
-      associatedMedia: { '@type': 'MediaObject', contentUrl: e.audio },
-      partOfSeries: { '@id': podcastId },
-    })),
-  ],
-};
-// "<" escapas så att text från flödet aldrig kan stänga script-taggen.
-const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+const jsonLd = [websiteLd, seriesLd(all), publisherLd, ...hostsLd, ...episodes.map(episodeLd)];
 ---
 
-<!doctype html>
-<html lang="sv">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{site.title}</title>
-    <meta name="description" content={site.description} />
-    {demo && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={site.url} />
-    <meta name="theme-color" content="#1c0f0b" />
+<Sida jsonLd={jsonLd}>
+  <header class="hero">
+    <div class="bild">
+      <Image
+        src={soffan}
+        alt="Max Jansson, Petter Lehmann och Olle Widegren i skinnsoffan framför Fatta Greppets logotyp."
+        quality={88}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="wrap">
+      <h1>Fatta Greppet – golfpodden med Max, Olle och Petter</h1>
+      <p class="tagline">Sätt dig i soffan. Vi ska prata golf.</p>
+      <nav aria-label="Lyssna och följ">
+        <ul class="links">{links.map((l) => <li><a href={l.url}>{l.name}</a></li>)}</ul>
+      </nav>
+    </div>
+  </header>
 
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="alternate" type="application/rss+xml" title={site.name} href={FEED} />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={site.name} />
-    <meta property="og:locale" content="sv_SE" />
-    <meta property="og:url" content={site.url} />
-    <meta property="og:title" content={site.title} />
-    <meta property="og:description" content={site.description} />
-    <meta property="og:image" content={image} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Max, Petter och Olle i skinnsoffan framför Fatta Greppets logotyp" />
-    <meta name="twitter:card" content="summary_large_image" />
-
-    <link rel="preload" href={rubrik} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={brod} as="font" type="font/woff2" crossorigin />
-    <script is:inline type="application/ld+json" set:html={jsonLdHtml} />
-
-    {/* Plausible räknar besök och klick på utgående länkar. Laddas bara i den skarpa sajten, och skriptet hoppar själv över localhost. */}
-    {
-      import.meta.env.PROD && !demo && (
-        <>
-          <script is:inline async src={plausible} />
-          <script is:inline>
-            window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-            plausible.init()
-          </script>
-        </>
-      )
-    }
-  </head>
-  <body>
-    <header class="hero">
-      <h1>
-        <Image
-          src={soffan}
-          alt="Fatta Greppet. Max Jansson, Petter Lehmann och Olle Widegren i skinnsoffan."
-          quality={88}
-          loading="eager"
-          fetchpriority="high"
-        />
-      </h1>
-      <div class="wrap">
-        <p class="tagline">Sätt dig i soffan. Vi ska prata golf.</p>
-        <nav aria-label="Lyssna och följ">
-          <ul class="links">{links.map((l) => <li><a href={l.url}>{l.name}</a></li>)}</ul>
-        </nav>
+  <main>
+    <section class="wrap pod">
+      <div class="about">
+        <h2>En golfpodd med högt i tak</h2>
+        <p>
+          Fatta Greppet handlar om allt från vardagsgolf, utrustning och svingteknik till världstourerna, golfkultur och
+          jakten på att bli bättre.
+        </p>
+        <p>
+          Max Jansson, Olle Widegren och Petter Lehmann tar golfen på allvar. Men inte alltid sig själva.
+        </p>
+        <h3>Kort om podden</h3>
+        <dl class="facts">
+          <div><dt>Vad</dt><dd>En svensk golfpodd</dd></div>
+          <div><dt>Vilka</dt><dd>{hostNames}. Alla tre har en bakgrund inom tävlingsgolfen.</dd></div>
+          <div><dt>När</dt><dd>Ett nytt avsnitt varje vecka, ungefär {minutes} minuter långt</dd></div>
+          <div><dt>Om vad</dt><dd>Världstourerna, utrustning, svingteknik, vardagsgolf och golfkultur</dd></div>
+          <div><dt>Var</dt><dd>Spotify, Apple Podcasts, YouTube och Amazon Music, eller direkt här på sajten</dd></div>
+        </dl>
       </div>
-    </header>
+      <div class="episodes">
+        <h2>Nya avsnitt varje vecka</h2>
+        {
+          groups.map((group, i) => {
+            const Wrapper = i ? 'details' : 'div';
+            return (
+              group.length > 0 && (
+                <Wrapper>
+                  {i > 0 && <summary>Äldre avsnitt</summary>}
+                  <ol>
+                    {group.map((e) => (
+                      <li data-number={e.number} data-id={e.id}>
+                        <h3><a href={`/avsnitt/${e.id}/`}>{e.title}</a></h3>
+                        <p class="meta">
+                          Avsnitt {e.number}, <time datetime={e.date.toISOString()}>{formatDate(e.date)}</time>, {Math.round(e.seconds / 60)} min
+                        </p>
+                        {e.paragraphs.map((p) => <p>{p}</p>)}
+                        <audio controls preload="none" src={e.audio} data-title={e.title} aria-label={`Spela ${e.title}`} />
+                      </li>
+                    ))}
+                  </ol>
+                </Wrapper>
+              )
+            );
+          })
+        }
+        <p class="more"><a href="/avsnitt/">Alla avsnitt</a></p>
+      </div>
+    </section>
 
-    <main>
-      <section class="wrap pod">
-        <div class="about">
-          <h2>En golfpodd med högt i tak</h2>
-          <p>
-            Fatta Greppet handlar om allt från vardagsgolf, utrustning och svingteknik till världstourerna, golfkultur och
-            jakten på att bli bättre.
-          </p>
-          <p>
-            Max Jansson, Olle Widegren och Petter Lehmann tar golfen på allvar. Men inte alltid sig själva.
-          </p>
-        </div>
-        <div class="episodes">
-          <h2>Nya avsnitt varje vecka</h2>
+    <section class="tartan">
+      <div class="wrap">
+        <h2>Vem är mest ”shill”?</h2>
+        <ul class="hosts">
           {
-            groups.map((group, i) => {
-              const Wrapper = i ? 'details' : 'div';
-              return (
-                group.length > 0 && (
-                  <Wrapper>
-                    {i > 0 && <summary>Äldre avsnitt</summary>}
-                    <ol>
-                      {group.map((e) => (
-                        <li data-number={e.number}>
-                          <h3><a href={e.url}>{e.title}</a></h3>
-                          <p class="meta">
-                            Avsnitt {e.number}, <time datetime={e.date.toISOString()}>{formatDate(e.date)}</time>, {Math.round(e.seconds / 60)} min
-                          </p>
-                          {e.paragraphs.map((p) => <p>{p}</p>)}
-                          <audio controls preload="none" src={e.audio} aria-label={`Spela ${e.title}`} />
-                        </li>
-                      ))}
-                    </ol>
-                  </Wrapper>
-                )
-              );
-            })
+            hosts.map((h) => (
+              <li>
+                <div class="photo">
+                  <Image src={photos[h.id]} alt={`Porträtt av ${h.name}`} quality={70} />
+                </div>
+                <div class="bio">
+                  <h3>{h.name}</h3>
+                  <p>{h.bio}</p>
+                </div>
+              </li>
+            ))
           }
-          {all.length > episodes.length && <p class="more"><a href={links[0].url}>Alla avsnitt finns på Spotify</a></p>}
-        </div>
-      </section>
+        </ul>
+      </div>
+    </section>
+  </main>
 
-      <section class="tartan">
-        <div class="wrap">
-          <h2>Vem är mest ”shill”?</h2>
-          <ul class="hosts">
-            {
-              hosts.map((h) => (
-                <li>
-                  <div class="photo">
-                    <Image src={photos[h.id]} alt={`Porträtt av ${h.name}`} quality={70} />
-                  </div>
-                  <div class="bio">
-                    <h3>{h.name}</h3>
-                    <p>{h.bio}</p>
-                  </div>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </section>
-    </main>
-
-    <footer class="wrap">
-      <img src={logo} alt="" width="2075" height="2940" loading="lazy" />
-      <p>Följ <a href="https://www.instagram.com/fattagreppet/">@fattagreppet på Instagram</a> för klipp mellan avsnitten.</p>
-    </footer>
-
-    <script>
-      import { addNewEpisodes } from '../lib/live';
-      // Den byggda listan räcker om flödet inte går att läsa.
-      addNewEpisodes().catch(() => {});
-    </script>
-  </body>
-</html>
+  <script>
+    import { addNewEpisodes } from '../lib/live';
+    // Den byggda listan räcker om flödet inte går att läsa.
+    addNewEpisodes().catch(() => {});
+  </script>
+</Sida>
