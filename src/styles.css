@@ -71,14 +71,14 @@ h2 {
   position: relative;
 }
 .hero .bild img {
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 1206 / 1460;
   object-fit: cover;
 }
 .hero .bild::after {
   content: '';
   position: absolute;
   inset: 0 0 -1px;
-  background: linear-gradient(#1c0f0b00 68%, var(--bg));
+  background: linear-gradient(#1c0f0b00 76%, var(--bg) 98%);
 }
 .hero .wrap {
   position: relative;

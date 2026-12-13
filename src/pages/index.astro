@@ -1,9 +1,10 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import max from '../assets/max.webp';
 import petter from '../assets/petter.webp';
 import olle from '../assets/olle.webp';
 import soffan from '../assets/soffan.jpg';
+import soffanMobil from '../assets/soffan-mobil.jpg';
 import Sida from '../layouts/Sida.astro';
 import { getEpisodes } from '../lib/episodes';
 import { episodeLd, hostsLd, publisherLd, seriesLd, websiteLd } from '../lib/schema';
@@ -18,19 +19,25 @@ const groups = [episodes.slice(0, 4), episodes.slice(4)];
 // Avsnittens vanliga längd, avrundad till närmaste fem minuter.
 const minutes = Math.round(all.reduce((sum, e) => sum + e.seconds, 0) / all.length / 300) * 5;
 
+// Stående bild för mobilen. Brytpunkten är samma som i styles.css.
+const mobil = await getImage({ src: soffanMobil, quality: 80 });
+
 const jsonLd = [websiteLd, seriesLd(all), publisherLd, ...hostsLd, ...episodes.map(episodeLd)];
 ---
 
 <Sida jsonLd={jsonLd}>
   <header class="hero">
     <div class="bild">
-      <Image
-        src={soffan}
-        alt="Max Jansson, Petter Lehmann och Olle Widegren i skinnsoffan framför Fatta Greppets logotyp."
-        quality={88}
-        loading="eager"
-        fetchpriority="high"
-      />
+      <picture>
+        <source media="(max-width: 619.98px)" srcset={mobil.src} width={soffanMobil.width} height={soffanMobil.height} />
+        <Image
+          src={soffan}
+          alt="Max Jansson, Petter Lehmann och Olle Widegren i skinnsoffan, med Fatta Greppets logotyp."
+          quality={88}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </picture>
     </div>
     <div class="wrap">
       <h1>Fatta Greppet – golfpodden med Max, Olle och Petter</h1>
