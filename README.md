@@ -35,7 +35,13 @@ Vill du få ut ett nytt avsnitt direkt kan du köra arbetsflödet **Publicera** 
 
 ### Demo och skarp domän
 
-`demo` i `src/lib/site.ts` styr vilken adress sajten byggs för. Med `true` byggs den för `demo.fattagreppet.se` och döljs för sökmotorer. Sätt den till `false` och byt domän under Settings → Pages när sajten ska ligga på `fattagreppet.se`.
+`demo` i `src/lib/site.ts` styr vilken adress sajten byggs för. Med `true` byggs den för `demo.fattagreppet.se` och döljs för sökmotorer. När sajten ska ligga på `fattagreppet.se`:
+
+1. Sätt `demo` till `false` och pusha.
+2. Byt domän under Settings → Pages. Gör det före DNS, så att ingen annan kan ta domänen på GitHub Pages.
+3. Peka domänen mot GitHub Pages i DNS hos Gandi: `A`-poster för `@` till `185.199.108.153`, `185.199.109.153`, `185.199.110.153` och `185.199.111.153`, och `CNAME` för `www` till `trotzig.github.io.` Stäng av Gandis webbvidarebefordran och låt `MX`-posterna vara.
+4. Slå på **Enforce HTTPS** när certifikatet är klart. Det kan ta flera timmar.
+5. Lägg till sajten i Google Search Console och skicka in `sitemap-index.xml`.
 
 ## Rättigheter
 
