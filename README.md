@@ -45,6 +45,10 @@ Så här är domänen uppsatt:
 
 `demo` i `src/lib/site.ts` ska vara `false`. Med `true` byggs sajten för `demo.fattagreppet.se` och får `noindex`, vilket bara är till för en förhandsvisning på en egen underdomän.
 
+## Statistik
+
+Besök och klick på utgående länkar räknas med [Plausible](https://plausible.io), som inte använder kakor. Skriptets adress står i `src/lib/site.ts`. Det laddas bara i den byggda, skarpa sajten och räknar inte besök på `localhost`.
+
 ## Rättigheter
 
 Repot är publikt för att sajten ska kunna ligga på GitHub Pages. Det har ingen öppen licens.

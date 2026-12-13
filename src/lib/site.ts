@@ -3,6 +3,9 @@ export const FEED = 'https://rss.buzzsprout.com/1774883.rss';
 /** Med true byggs sajten för demo.fattagreppet.se och döljs för sökmotorer. */
 export const demo = false;
 
+/** Besöksstatistik utan kakor. Adressen är Plausibles skript för just fattagreppet.se. */
+export const plausible = 'https://plausible.io/js/pa-og3PKM7i114xzxg3ilbz7.js';
+
 export const site = {
   name: 'Fatta Greppet',
   url: demo ? 'https://demo.fattagreppet.se/' : 'https://fattagreppet.se/',

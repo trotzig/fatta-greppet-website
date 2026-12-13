@@ -8,7 +8,7 @@ import petter from '../assets/petter.webp';
 import olle from '../assets/olle.webp';
 import soffan from '../assets/soffan.jpg';
 import { getEpisodes } from '../lib/episodes';
-import { demo, FEED, hosts, links, site } from '../lib/site';
+import { demo, FEED, hosts, links, plausible, site } from '../lib/site';
 import { formatDate } from '../lib/text';
 import '../styles.css';
 
@@ -87,6 +87,19 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     <link rel="preload" href={rubrik} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={brod} as="font" type="font/woff2" crossorigin />
     <script is:inline type="application/ld+json" set:html={jsonLdHtml} />
+
+    {/* Plausible räknar besök och klick på utgående länkar. Laddas bara i den skarpa sajten, och skriptet hoppar själv över localhost. */}
+    {
+      import.meta.env.PROD && !demo && (
+        <>
+          <script is:inline async src={plausible} />
+          <script is:inline>
+            window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+            plausible.init()
+          </script>
+        </>
+      )
+    }
   </head>
   <body>
     <header class="hero">
