@@ -67,14 +67,14 @@ h2 {
 }
 
 /* Topp. Soffbilden tonar ut i bakgrunden. */
-.hero h1 {
+.hero .bild {
   position: relative;
 }
-.hero h1 img {
+.hero .bild img {
   aspect-ratio: 3 / 2;
   object-fit: cover;
 }
-.hero h1::after {
+.hero .bild::after {
   content: '';
   position: absolute;
   inset: 0 0 -1px;
@@ -82,6 +82,12 @@ h2 {
 }
 .hero .wrap {
   position: relative;
+}
+.hero h1 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  opacity: 0.85;
 }
 .tagline {
   font-size: clamp(38px, 11vw, 58px);
@@ -140,6 +146,25 @@ h2 {
   font-size: 19px;
   margin-top: 16px;
   max-width: 36ch;
+}
+.about h3 {
+  font-size: 26px;
+  margin-top: 36px;
+}
+.facts {
+  margin-top: 12px;
+  max-width: 44ch;
+  font-size: 16px;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: 5.5em 1fr;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid #f5ebd040;
+}
+.facts dt {
+  font-weight: 700;
 }
 .episodes h2 {
   font-size: clamp(32px, 3.4vw, 44px);
@@ -225,6 +250,110 @@ footer img {
   width: 110px;
   margin: 0 auto 22px;
 }
+footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 24px;
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+/* Undersidorna: avsnitten och guiden */
+.top {
+  padding: 18px 0;
+  border-bottom: 1px solid #f5ebd040;
+}
+.top a {
+  font: 900 26px/1 Rubrik, Impact, sans-serif;
+  text-decoration: none;
+}
+.page {
+  padding: 36px 0 56px;
+}
+.page > * {
+  max-width: 62ch;
+}
+.page h1 {
+  font: 900 clamp(40px, 7vw, 72px) / 1.02 Rubrik, Impact, sans-serif;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.page h2 {
+  font-size: clamp(28px, 3vw, 38px);
+}
+.page > h2 {
+  margin-top: 48px;
+}
+.page p {
+  margin-top: 12px;
+}
+.page .lead {
+  font-size: 20px;
+  margin-top: 18px;
+}
+.page .meta {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+  font-size: 16px;
+}
+.crumb {
+  margin: 0 0 14px !important;
+  font-weight: 600;
+}
+.crumb a::before {
+  content: '← ';
+}
+.episode audio {
+  margin: 22px 0 10px;
+}
+.page .links {
+  margin-top: 18px;
+}
+.page .links li:last-child {
+  grid-column: auto;
+}
+.page .links li:last-child a {
+  border-color: currentColor;
+  text-decoration: none;
+  min-height: 50px;
+}
+.archive,
+.guide {
+  margin-top: 26px;
+}
+.archive li,
+.guide li {
+  padding: 24px 0 28px;
+  border-top: 1px solid #f5ebd040;
+}
+.archive h2 a,
+.guide h2 a {
+  text-decoration: none;
+}
+.guide + .meta {
+  padding-top: 24px;
+  border-top: 1px solid #f5ebd040;
+}
+.siblings {
+  display: grid;
+  gap: 12px;
+  margin-top: 48px;
+}
+.siblings a {
+  display: block;
+  padding: 14px 16px;
+  border: 2px solid #f5ebd040;
+  border-radius: 4px;
+  font: 900 24px/1.1 Rubrik, Impact, sans-serif;
+  text-decoration: none;
+}
+.siblings span {
+  display: block;
+  margin-bottom: 6px;
+  font: 600 15px/1.3 Brod, system-ui, sans-serif;
+  opacity: 0.85;
+}
 
 @media (hover: hover) {
   .links a:hover {
@@ -235,6 +364,8 @@ footer img {
     background: transparent;
     color: var(--fg);
   }
+  .archive h2 a:hover,
+  .guide h2 a:hover,
   .episodes h3 a:hover {
     text-decoration: underline;
     text-decoration-thickness: 3px;
@@ -244,18 +375,25 @@ footer img {
 
 /* Surfplatta */
 @media (min-width: 620px) {
-  .hero h1 img {
+  .hero .bild img {
     aspect-ratio: 1280 / 586;
   }
-  .hero h1::after {
+  .hero .bild::after {
     background: linear-gradient(#1c0f0b00 45%, #1c0f0bd0 82%, var(--bg));
   }
   .hero .wrap {
     margin-top: -70px;
   }
+  .hero h1 {
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
   .tagline {
     font-size: clamp(48px, 5.6vw, 80px);
     margin: 0 0 24px;
+  }
+  .siblings {
+    grid-template-columns: 1fr 1fr;
   }
   .links {
     display: flex;
@@ -297,11 +435,11 @@ footer img {
     font-size: 18px;
   }
   /* Bilden är 1280 px bred. Den får inte växa obegränsat, utan tonar ut åt sidorna. */
-  .hero h1 {
+  .hero .bild {
     width: min(100%, 1600px, 150vh);
     margin-inline: auto;
   }
-  .hero h1 img {
+  .hero .bild img {
     mask-image: linear-gradient(90deg, #0000, #000 12%, #000 88%, #0000);
   }
   .hero .wrap {
@@ -319,6 +457,9 @@ footer img {
   }
   .about p {
     font-size: 21px;
+  }
+  .page {
+    padding: 64px 0 90px;
   }
   .tartan {
     padding: 90px 0;

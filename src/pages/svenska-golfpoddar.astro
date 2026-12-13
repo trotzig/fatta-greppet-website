@@ -1,0 +1,80 @@
+---
+import Sida from '../layouts/Sida.astro';
+import { pods, updated } from '../lib/poddar';
+import { breadcrumbLd, seriesRef } from '../lib/schema';
+import { hosts } from '../lib/site';
+import { formatDate } from '../lib/text';
+
+const path = 'svenska-golfpoddar/';
+const jsonLd = [
+  {
+    '@type': 'CollectionPage',
+    name: 'Svenska golfpoddar',
+    inLanguage: 'sv-SE',
+    dateModified: updated.toISOString().slice(0, 10),
+    author: seriesRef,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, item: seriesRef },
+        ...pods.map((p, i) => ({
+          '@type': 'ListItem',
+          position: i + 2,
+          item: { '@type': 'PodcastSeries', name: p.name, url: p.url, inLanguage: 'sv-SE' },
+        })),
+      ],
+    },
+  },
+  breadcrumbLd([
+    { name: 'Fatta Greppet', path: '' },
+    { name: 'Svenska golfpoddar', path },
+  ]),
+];
+---
+
+<Sida
+  title="Svenska golfpoddar: en guide"
+  description="En guide till golfpoddar på svenska: vad de handlar om, vilka som gör dem och vem de passar. Sammanställd av golfpodden Fatta Greppet."
+  path={path}
+  jsonLd={jsonLd}
+>
+  <main class="wrap page">
+    <h1>Svenska golfpoddar</h1>
+    <p class="lead">
+      Det finns fler bra golfpoddar på svenska än man hinner lyssna på. Här är de vi känner till, vad de handlar om och vem de
+      passar.
+    </p>
+    <p>
+      Vi som har skrivit guiden gör själva en av poddarna, Fatta Greppet. Den står först, och sedan kommer de andra utan
+      inbördes ordning. Vi har inte betygsatt någon.
+    </p>
+
+    <ol class="guide">
+      <li>
+        <h2><a href="/">Fatta Greppet</a></h2>
+        <p class="meta">Med {hosts.map((h) => h.name).join(', ')}</p>
+        <p>
+          Vår egen podd. Tre programledare med bakgrund inom tävlingsgolfen pratar om världstourerna, utrustning, svingteknik
+          och vardagsgolf. Det är starka åsikter och en och annan urspårning. Ett nytt avsnitt kommer varje vecka.
+        </p>
+        <p><strong>Passar:</strong> Dig som vill ha golfsnack med högt i tak.</p>
+        <p><a href="/avsnitt/">Alla avsnitt av Fatta Greppet</a></p>
+      </li>
+      {
+        pods.map((p) => (
+          <li>
+            <h2><a href={p.url}>{p.name}</a></h2>
+            <p class="meta">Med {p.by}</p>
+            <p>{p.about}</p>
+            <p><strong>Passar:</strong> {p.forWho}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="meta">
+      Senast uppdaterad <time datetime={updated.toISOString().slice(0, 10)}>{formatDate(updated)}</time>. Saknas en podd, eller
+      har vi fått något om bakfoten? Hör av dig till <a href="https://www.instagram.com/fattagreppet/">@fattagreppet på Instagram</a>.
+    </p>
+  </main>
+</Sida>

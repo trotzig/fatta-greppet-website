@@ -38,5 +38,12 @@ export const hosts = [
     id: 'olle',
     name: 'Olle Widegren',
     bio: 'Vann World Hickory Open 2019. Har hittat svingkänslan. I tennisen.',
+    award: 'World Hickory Open 2019',
   },
 ] as const;
+
+/** Sajtens egna sidor, som de visas i sidfoten. */
+export const pages = [
+  { name: 'Alla avsnitt', path: '/avsnitt/' },
+  { name: 'Svenska golfpoddar', path: '/svenska-golfpoddar/' },
+];

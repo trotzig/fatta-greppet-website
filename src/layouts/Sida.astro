@@ -1,0 +1,112 @@
+---
+import logo from '../assets/logo.svg?url';
+import rubrik from '../assets/rubrik.woff2?url';
+import brod from '../assets/brod.woff2?url';
+import { demo, FEED, links, pages, plausible, site } from '../lib/site';
+import '../styles.css';
+
+interface Props {
+  /** Utan titel används sajtens egen, som på startsidan. */
+  title?: string;
+  description?: string;
+  /** Sidans adress utan inledande snedstreck, till exempel "avsnitt/". Tom för startsidan. */
+  path?: string;
+  /** Sakerna som ska stå i sidans JSON-LD. */
+  jsonLd?: object[];
+}
+
+const { title, description = site.description, path = '', jsonLd = [] } = Astro.props;
+const home = path === '';
+const fullTitle = title ? `${title} – ${site.name}` : site.title;
+const url = new URL(path, site.url).href;
+const image = new URL('delning.jpg', site.url).href;
+// "<" escapas så att text från flödet aldrig kan stänga script-taggen.
+const jsonLdHtml = JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLd }).replace(/</g, '\\u003c');
+const instagram = links.find((l) => l.name === 'Instagram')!.url;
+---
+
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {demo && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={url} />
+    <meta name="theme-color" content="#1c0f0b" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href={FEED} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="sv_SE" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Max, Petter och Olle i skinnsoffan framför Fatta Greppets logotyp" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preload" href={rubrik} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={brod} as="font" type="font/woff2" crossorigin />
+    {jsonLd.length > 0 && <script is:inline type="application/ld+json" set:html={jsonLdHtml} />}
+
+    {/* Plausible räknar besök och klick på utgående länkar. Laddas bara i den skarpa sajten, och skriptet hoppar själv över localhost. */}
+    {
+      import.meta.env.PROD && !demo && (
+        <>
+          <script is:inline async src={plausible} />
+          <script is:inline>
+            window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+            plausible.init()
+          </script>
+        </>
+      )
+    }
+  </head>
+  <body>
+    {
+      !home && (
+        <header class="wrap top">
+          <a href="/">{site.name}</a>
+        </header>
+      )
+    }
+
+    <slot />
+
+    <footer class="wrap">
+      <img src={logo} alt="" width="2075" height="2940" loading="lazy" />
+      <nav aria-label="Mer på sajten">
+        <ul>
+          {!home && <li><a href="/">Startsidan</a></li>}
+          {pages.filter((p) => p.path !== `/${path}`).map((p) => <li><a href={p.path}>{p.name}</a></li>)}
+        </ul>
+      </nav>
+      <p>Följ <a href={instagram}>@fattagreppet på Instagram</a> för klipp mellan avsnitten.</p>
+    </footer>
+
+    <script is:inline>
+      // Räknar i Plausible när någon börjar spela ett avsnitt på sajten, en gång per avsnitt och besök.
+      // "play" bubblar inte, så lyssnaren fångar händelsen på vägen ner. Då räknas också avsnitt som läggs till i efterhand.
+      document.addEventListener(
+        'play',
+        function (event) {
+          var audio = event.target;
+          if (!(audio instanceof HTMLAudioElement) || audio.dataset.counted || !window.plausible) return;
+          audio.dataset.counted = '1';
+          plausible('Spela', { props: { avsnitt: audio.dataset.title || document.title } });
+        },
+        true,
+      );
+    </script>
+  </body>
+</html>

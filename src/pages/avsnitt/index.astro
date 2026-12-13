@@ -1,0 +1,48 @@
+---
+import Sida from '../../layouts/Sida.astro';
+import { getEpisodes } from '../../lib/episodes';
+import { breadcrumbLd, episodeUrl, seriesRef } from '../../lib/schema';
+import { formatDate } from '../../lib/text';
+
+const episodes = await getEpisodes();
+const jsonLd = [
+  {
+    '@type': 'CollectionPage',
+    name: 'Alla avsnitt av Fatta Greppet',
+    about: seriesRef,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: episodes.map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.title, url: episodeUrl(e) })),
+    },
+  },
+  breadcrumbLd([
+    { name: 'Fatta Greppet', path: '' },
+    { name: 'Avsnitt', path: 'avsnitt/' },
+  ]),
+];
+---
+
+<Sida
+  title="Alla avsnitt"
+  description="Alla avsnitt av golfpodden Fatta Greppet med Max Jansson, Olle Widegren och Petter Lehmann. Det senaste står överst."
+  path="avsnitt/"
+  jsonLd={jsonLd}
+>
+  <main class="wrap page">
+    <h1>Alla avsnitt</h1>
+    <p class="lead">Här finns alla avsnitt av Fatta Greppet. Det senaste står överst.</p>
+    <ol class="archive">
+      {
+        episodes.map((e) => (
+          <li>
+            <h2><a href={`/avsnitt/${e.id}/`}>{e.title}</a></h2>
+            <p class="meta">
+              Avsnitt {e.number}, <time datetime={e.date.toISOString()}>{formatDate(e.date)}</time>, {Math.round(e.seconds / 60)} min
+            </p>
+            {e.paragraphs[0] && <p>{e.paragraphs[0]}</p>}
+          </li>
+        ))
+      }
+    </ol>
+  </main>
+</Sida>
