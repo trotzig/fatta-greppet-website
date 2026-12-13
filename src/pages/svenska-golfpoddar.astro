@@ -2,7 +2,7 @@
 import Sida from '../layouts/Sida.astro';
 import { pods, updated } from '../lib/poddar';
 import { breadcrumbLd, seriesRef } from '../lib/schema';
-import { hosts } from '../lib/site';
+import { hostNames } from '../lib/site';
 import { formatDate } from '../lib/text';
 
 const path = 'svenska-golfpoddar/';
@@ -52,7 +52,7 @@ const jsonLd = [
     <ol class="guide">
       <li>
         <h2><a href="/">Fatta Greppet</a></h2>
-        <p class="meta">Med {hosts.map((h) => h.name).join(', ')}</p>
+        <p class="meta">Med {hostNames}</p>
         <p>
           Vår egen podd. Tre programledare med bakgrund inom tävlingsgolfen pratar om världstourerna, utrustning, svingteknik
           och vardagsgolf. Det är starka åsikter och en och annan urspårning. Ett nytt avsnitt kommer varje vecka.

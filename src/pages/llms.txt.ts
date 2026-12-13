@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getEpisodes } from '../lib/episodes';
 import { episodeUrl } from '../lib/schema';
-import { FEED, hosts, links, pages, site } from '../lib/site';
+import { FEED, hostNames, links, pages, site } from '../lib/site';
 
 // En kort sammanfattning av sajten i Markdown, för AI-assistenter. Byggs av samma uppgifter som sidorna.
 export const GET: APIRoute = async () => {
@@ -12,7 +12,7 @@ export const GET: APIRoute = async () => {
 
 - Språk: svenska
 - Ämne: golf (världstourerna, utrustning, svingteknik, vardagsgolf och golfkultur)
-- Programledare: ${hosts.map((h) => h.name).join(', ')}
+- Programledare: ${hostNames}
 - Utgivning: ett nytt avsnitt varje vecka
 - Antal avsnitt: ${episodes.length}
 - RSS-flöde: ${FEED}

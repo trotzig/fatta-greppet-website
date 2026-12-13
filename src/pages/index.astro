@@ -7,7 +7,7 @@ import soffan from '../assets/soffan.jpg';
 import Sida from '../layouts/Sida.astro';
 import { getEpisodes } from '../lib/episodes';
 import { episodeLd, hostsLd, publisherLd, seriesLd, websiteLd } from '../lib/schema';
-import { hosts, links } from '../lib/site';
+import { hostNames, hosts, links } from '../lib/site';
 import { formatDate } from '../lib/text';
 
 const photos = { max, petter, olle };
@@ -55,7 +55,7 @@ const jsonLd = [websiteLd, seriesLd(all), publisherLd, ...hostsLd, ...episodes.m
         <h3>Kort om podden</h3>
         <dl class="facts">
           <div><dt>Vad</dt><dd>En svensk golfpodd</dd></div>
-          <div><dt>Vilka</dt><dd>{hosts.map((h) => h.name).join(', ')}. Alla tre har en bakgrund inom tävlingsgolfen.</dd></div>
+          <div><dt>Vilka</dt><dd>{hostNames}. Alla tre har en bakgrund inom tävlingsgolfen.</dd></div>
           <div><dt>När</dt><dd>Ett nytt avsnitt varje vecka, ungefär {minutes} minuter långt</dd></div>
           <div><dt>Om vad</dt><dd>Världstourerna, utrustning, svingteknik, vardagsgolf och golfkultur</dd></div>
           <div><dt>Var</dt><dd>Spotify, Apple Podcasts, YouTube och Amazon Music, eller direkt här på sajten</dd></div>
