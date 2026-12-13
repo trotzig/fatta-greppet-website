@@ -33,15 +33,17 @@ npm run dev
 
 Vill du få ut ett nytt avsnitt direkt kan du köra arbetsflödet **Publicera** för hand under fliken Actions.
 
-### Demo och skarp domän
+### Domän
 
-`demo` i `src/lib/site.ts` styr vilken adress sajten byggs för. Med `true` byggs den för `demo.fattagreppet.se` och döljs för sökmotorer. När sajten ska ligga på `fattagreppet.se`:
+Sajten ligger på `https://fattagreppet.se`, utan `www`. Adressen kommer från `site.url` i `src/lib/site.ts` och används i kanonisk länk, delningstaggar, JSON-LD och webbplatskartan. `public/robots.txt` pekar ut webbplatskartan med samma adress.
 
-1. Sätt `demo` till `false` och pusha.
-2. Byt domän under Settings → Pages. Gör det före DNS, så att ingen annan kan ta domänen på GitHub Pages.
-3. Peka domänen mot GitHub Pages i DNS hos Gandi: `A`-poster för `@` till `185.199.108.153`, `185.199.109.153`, `185.199.110.153` och `185.199.111.153`, och `CNAME` för `www` till `trotzig.github.io.` Stäng av Gandis webbvidarebefordran och låt `MX`-posterna vara.
-4. Slå på **Enforce HTTPS** när certifikatet är klart. Det kan ta flera timmar.
-5. Lägg till sajten i Google Search Console och skicka in `sitemap-index.xml`.
+Så här är domänen uppsatt:
+
+- **GitHub Pages:** `fattagreppet.se` är vald som domän under Settings → Pages, med **Enforce HTTPS** påslaget. Byt alltid domän där innan DNS ändras, så att ingen annan kan ta domänen på GitHub Pages.
+- **DNS hos Gandi:** `A`-poster för `@` till `185.199.108.153`, `185.199.109.153`, `185.199.110.153` och `185.199.111.153`, `AAAA`-poster för `@` till `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153` och `2606:50c0:8003::153`, och `CNAME` för `www` till `trotzig.github.io.` Då skickar GitHub Pages `www.fattagreppet.se` vidare till `fattagreppet.se`. `MX`- och `TXT`-posterna för e-post ska vara kvar.
+- **Sökmotorer:** sajten ska vara tillagd i Google Search Console, med `sitemap-index.xml` inskickad.
+
+`demo` i `src/lib/site.ts` ska vara `false`. Med `true` byggs sajten för `demo.fattagreppet.se` och får `noindex`, vilket bara är till för en förhandsvisning på en egen underdomän.
 
 ## Rättigheter
 
