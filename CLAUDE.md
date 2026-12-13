@@ -14,7 +14,7 @@ Ignore `playground/` and `dist/`. They are rejected sketches and build output.
 ## Rules
 
 - Site copy, code comments and README are in Swedish. Commit messages are in English.
-- Keep `demo = true` until the owner says the site can go live on fattagreppet.se.
+- The site is live on `fattagreppet.se` (apex, no `www`). Keep `demo = false`; `true` builds for `demo.fattagreppet.se` and adds `noindex`.
 - `live.ts` clones the first episode `<li>`. If you change that markup in `index.astro`, check `live.ts` too.
 - Episode text comes from Buzzsprout. Never edit or hardcode it here.
 - Run `npm run images` only after changing `public/favicon.svg` or `src/assets/soffan.jpg`.

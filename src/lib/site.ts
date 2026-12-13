@@ -1,7 +1,7 @@
 export const FEED = 'https://rss.buzzsprout.com/1774883.rss';
 
-/** Sätt till false när sajten ska ligga på fattagreppet.se och synas i sökmotorer. */
-export const demo = true;
+/** Med true byggs sajten för demo.fattagreppet.se och döljs för sökmotorer. */
+export const demo = false;
 
 export const site = {
   name: 'Fatta Greppet',
